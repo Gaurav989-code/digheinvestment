@@ -1,16 +1,28 @@
-import { useEffect, lazy, Suspense } from "react";
+import { useEffect, useState, lazy, Suspense } from "react";
 import { Routes, Route } from "react-router-dom";
 import Lenis from "lenis";
 
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
+import PageLoader from "./components/PageLoader";
 
 import Home from "./pages/Home";
 
-// Lazy-loaded page
 const Calculators = lazy(() => import("./pages/Calculators"));
 
 export default function App() {
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Initial page loader
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsLoading(false);
+    }, 1200);
+
+    return () => clearTimeout(timer);
+  }, []);
+
+  // Smooth scrolling
   useEffect(() => {
     const lenis = new Lenis({
       duration: 1.3,
@@ -34,17 +46,15 @@ export default function App() {
     };
   }, []);
 
+  if (isLoading) {
+    return <PageLoader />;
+  }
+
   return (
     <>
       <Navbar />
 
-      <Suspense
-        fallback={
-          <div className="flex min-h-screen items-center justify-center bg-[#faf9f6]">
-            <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#e6d2a8] border-t-[#a77932]" />
-          </div>
-        }
-      >
+      <Suspense fallback={<PageLoader />}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/calculators" element={<Calculators />} />
